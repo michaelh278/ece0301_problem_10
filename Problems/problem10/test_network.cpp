@@ -365,3 +365,58 @@ TEST_CASE("Network: Test behavior of derived class pointers", "[network]") {
   REQUIRE_THROWS_AS(res_ref.set_value(-1.0), std::invalid_argument);
   REQUIRE_THROWS_AS(res_ptr->set_value(-1.0), std::invalid_argument);
 }
+
+
+// Checkoff test cases
+
+TEST_CASE("Checkoff Live Test Case Writing: Option A", "[checkoff]") {
+  // Original 3-resistor current divider
+  double res3[3] = {2e3, 3e3, 6e3};
+  CurrentDivider cd3(12e-3, res3, 3);
+  
+  // Expanded 4-resistor current divider
+  double res4[4] = {2e3, 3e3, 6e3, 1e3};
+  CurrentDivider cd4(12e-3, res4, 4);
+  
+  // Make sure voltage of 4-res version is lower
+  double v3 = cd3.get_resistor_voltage();
+  double v4 = cd4.get_resistor_voltage();
+  REQUIRE(v4 < v3);
+  
+  // Make sure current in each original branch is lower
+  for(int i = 0; i < 3; i++) {
+    double i3 = cd3.get_resistor_current(i);
+    double i4 = cd4.get_resistor_current(i);
+    REQUIRE(i4 < i3);
+  }
+}
+
+class Diode: public Component {
+  private:
+    const double forward_drop = 0.7;
+  public:
+    bool is_on() const {
+      // ON when voltage drop > forward_drop
+      return Component::get_voltage() > forward_drop;
+    }
+    
+    double get_voltage() const override {
+      // Logic error if diode is OFF
+      if(!is_on()) {
+        throw std::logic_error("Diode is OFF");
+      }
+      
+      // If ON, return forward_drop
+      return forward_drop;
+    }
+    
+    double get_current() const override {
+      // Current is zero if diode is OFF
+      if(!is_on()) {
+        return 0;
+      }
+      
+      // If ON, return (diff - forward_drop) / .01
+      return (Component::get_voltage() - forward_drop) / 0.01;
+    }
+};
