@@ -13,7 +13,7 @@ void Resistor::set_value(double r)
   Component::set_value(r);
 }
 
-double Resistor::get_current() const
+double Resistor::get_current()
 {
   // Error if resistance = 0
   if(get_value() == 0.0) {

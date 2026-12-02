@@ -11,7 +11,7 @@ class Resistor : public Component
 public:
   using Component::Component;
   void set_value(double r) override;
-  double get_current() const override;
+  double get_current();
 };
 
 #endif
